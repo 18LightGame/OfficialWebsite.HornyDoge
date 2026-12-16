@@ -13,6 +13,9 @@
 
   var form = document.getElementById("subscribe-form");
   if (!form) return;
+  // 暫時隱藏，待訂閱 Worker 設定完成後恢復；隱藏時跳過初始化與 Turnstile 載入
+  var section = form.closest(".subscribe");
+  if (section && (section.hidden || getComputedStyle(section).display === "none")) return;
 
   var live = LIVE_HOSTS.indexOf(location.hostname) !== -1;
   var statusEl = form.querySelector(".status");

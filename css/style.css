@@ -95,6 +95,8 @@ body.theme-projectm { --page: #00523b; }
 .slide { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .6s, visibility .6s; }
 .slide.is-active { visibility: visible; opacity: 1; }
 .slide > img { width: 100%; height: 100%; object-fit: cover; }
+/* 輪播圖都疊在首屏，單靠 loading="lazy" 擋不住，還沒輪到的先不排版就不會下載 */
+.slide:not(.is-active, .is-ready) > img { display: none; }
 
 /* 主視覺舞台：整張圖隨滑鼠輕移，標誌反向移動做出前後層次 */
 .stage { position: absolute; inset: 0; overflow: hidden; --px: 0; --py: 0; }

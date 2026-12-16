@@ -56,8 +56,14 @@
     var wanted = !reduceQuery.matches;
     var timer = null;
 
+    // 目前與下一張才載入圖片
+    function prepare() {
+      slides[index].classList.add("is-ready");
+      slides[(index + 1) % slides.length].classList.add("is-ready");
+    }
     function go(i) {
       index = (i + slides.length) % slides.length;
+      prepare();
       slides.forEach(function (s, n) {
         s.classList.toggle("is-active", n === index);
       });
@@ -122,6 +128,7 @@
     });
     whenVisible(root, function (on) {
       visible = on;
+      if (on) prepare();
       schedule();
     });
     schedule();

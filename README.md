@@ -24,6 +24,11 @@ php -S 127.0.0.1:8123
 頁首、頁尾與訂閱表單在每一頁各有一份，修改時 8 頁要一起改。
 還沒有網址的社群圖示標了 `data-link-missing`，補上時把 `<span>` 換成 `<a href="...">`。
 
+## SEO
+
+標題、描述、分享預覽（Open Graph）、`hreflang` 與結構化資料（JSON-LD）寫在每頁的 `<head>`，改描述時 `description`、`og:description` 與 JSON-LD 三處要一致。
+新增頁面時，同步更新 `sitemap.xml`；新增根目錄檔案時，也要加進 `.github/workflows/deploy.yml` 的複製清單。
+
 ## 進站流程
 
 `js/entry.js` 在 `<body>` 最前面載入：載入動畫 → 年齡確認 → 揭幕進站。內容預設隱藏，通過後才顯示。

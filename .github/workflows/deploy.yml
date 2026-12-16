@@ -21,7 +21,7 @@ jobs:
       - name: Prepare output folder
         run: |
           mkdir out
-          cp -r *.html CNAME css js images out/
+          cp -r *.html CNAME robots.txt sitemap.xml css js images out/
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4

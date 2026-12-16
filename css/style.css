@@ -229,7 +229,7 @@ body.theme-projectm { --page: #00523b; }
 .rows { margin: 134px auto 0; }
 .row { display: flex; align-items: center; gap: 52px; margin-bottom: 50px; }
 .row:nth-child(even) { flex-direction: row-reverse; }
-.row img { flex: none; width: 46%; height: 300px; object-fit: cover; border-radius: 8px; }
+.row img { flex: none; width: 46%; aspect-ratio: 16 / 9; object-fit: contain; background: #0c0d12; border-radius: 8px; }
 .row > div { flex: 1 1 0; }
 .rows h2 { margin-bottom: 8px; font-size: 24px; color: var(--accent); }
 .features { font-weight: 600; }
@@ -349,7 +349,7 @@ html.is-locked .site-footer { display: none; }
   .lead { margin-top: 48px; }
   .rows { margin-top: 48px; }
   .row, .row:nth-child(even) { flex-direction: column; align-items: stretch; gap: 18px; margin-bottom: 40px; }
-  .row img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .row img { width: 100%; }
   .game-page .subscribe { margin-top: 64px; }
   .age-box { padding: 30px 20px; }
   .age-box #age-text { line-height: 1.75; }

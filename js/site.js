@@ -1,15 +1,16 @@
-/** 共用互動：選單、年齡確認、輪播、柴犬逐格動畫、主視覺視差。 */
+/** 共用互動：選單、輪播、柴犬逐格動畫、主視覺視差。 */
 (function () {
   "use strict";
 
   var reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // 元素在畫面內、分頁開著、且使用者沒有要求減少動態時才算「可動」
+  // 已進站、元素在畫面內、分頁開著、且使用者沒有要求減少動態時才算「可動」
   function whenVisible(el, onChange) {
     var inView = false;
     var last = null;
     function update() {
-      var active = inView && !document.hidden && !reduceQuery.matches;
+      var entered = document.documentElement.classList.contains("is-entered");
+      var active = entered && inView && !document.hidden && !reduceQuery.matches;
       if (active === last) return;
       last = active;
       onChange(active);
@@ -19,6 +20,7 @@
       update();
     }).observe(el);
     document.addEventListener("visibilitychange", update);
+    document.addEventListener("hd:enter", update);
     reduceQuery.addEventListener("change", update);
   }
   window.HD = { whenVisible: whenVisible };
@@ -39,37 +41,6 @@
       setMenu(false);
       toggle.focus();
     }
-  });
-
-  // 年齡確認：同意後記在瀏覽器，不再詢問
-  var gate = document.querySelector(".age-gate");
-  var behind = document.querySelectorAll(".site-header, main, .site-footer");
-  function setGate(open) {
-    gate.hidden = !open;
-    document.body.classList.toggle("is-gated", open);
-    behind.forEach(function (el) {
-      el.inert = open;
-    });
-  }
-  var confirmed = false;
-  try {
-    confirmed = localStorage.getItem("hd-age-ok") === "1";
-  } catch (err) {
-    /* 瀏覽器禁用儲存時，每次都詢問 */
-  }
-  setGate(!confirmed);
-  if (!confirmed) gate.querySelector(".yes").focus();
-  gate.querySelector(".yes").addEventListener("click", function () {
-    try {
-      localStorage.setItem("hd-age-ok", "1");
-    } catch (err) {
-      /* 略過 */
-    }
-    setGate(false);
-  });
-  gate.querySelector(".no").addEventListener("click", function () {
-    gate.querySelector("p").textContent = gate.dataset.denied;
-    gate.querySelector(".age-actions").remove();
   });
 
   // 輪播

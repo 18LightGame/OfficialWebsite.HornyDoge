@@ -1,0 +1,113 @@
+/* 兩個「窺視」遊戲頁主視覺以下的材質與裝飾，只有這兩款遊戲的頁面載入。
+   全部是背景或空的偽元素，不影響點擊與報讀；減少動態由 style.css 統一停用。 */
+.game-page { position: relative; isolation: isolate; overflow: clip; }
+.game-page::before, .game-page::after, .game-page h1::before, .lead::before, .row::before, .row::after, .features::after {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; pointer-events: none;
+}
+.lead, .row, .features { position: relative; z-index: 0; }
+
+/* 底部材質，上緣淡入接主視覺 */
+.game-page::before { inset: 0; -webkit-mask: linear-gradient(transparent 40px, #000 260px); mask: linear-gradient(transparent 40px, #000 260px); }
+/* 頁尾前的場景 */
+.game-page::after { inset: auto 0 0; height: clamp(150px, 15.625vw, 300px); background: center bottom / auto 100% repeat-x; }
+/* 上半部的光 */
+.game-page h1::before { top: 0; left: 0; }
+/* 引言底板 */
+.lead::before { inset: -26px -32px; }
+/* 截圖外框：與圖片（寬 46%、16:9）同位置，再往外擴 --out */
+.row { --out: 14px; --w: 46cqw; --h: calc(var(--w) * 9 / 16); --top: calc(50% - var(--h) / 2); --left: 0px; container-type: inline-size; }
+.row:nth-child(even) { --left: 54cqw; }
+.row::before {
+  top: calc(var(--top) - var(--out)); left: calc(var(--left) - var(--out));
+  width: calc(var(--w) + var(--out) * 2); height: calc(var(--h) + var(--out) * 2);
+}
+/* 特色清單右側的空白 */
+.features::after { right: 0; top: 50%; width: 420px; height: 230px; transform: translateY(-50%); background: center / contain no-repeat; }
+
+/* ---------- 管理員的窺視：夜間巡房 ---------- */
+.theme-dorm .game-page::before {
+  background:
+    repeating-linear-gradient(rgba(0, 0, 0, .13) 0 1px, transparent 1px 4px),
+    url(../images/deco_dorm_plan.svg) center 0 / 480px,
+    linear-gradient(#352025, #2c1a20 60%, #24141b);
+}
+.theme-dorm .game-page::after { background-image: url(../images/deco_dorm_night.svg); }
+/* 底部有線條與光影，小標題比 --accent 亮一階才好讀 */
+.theme-dorm .rows h2 { color: #f58aab; }
+/* 手電筒光 */
+.theme-dorm .game-page h1::before {
+  width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(255, 214, 170, .13), rgba(255, 214, 170, .07) 55%, transparent);
+  animation: patrol 26s ease-in-out infinite alternate;
+}
+@keyframes patrol {
+  from { transform: translate(-260px, 40px); }
+  35% { transform: translate(calc(50vw - 450px), 260px); }
+  70% { transform: translate(calc(100vw - 620px), 60px); }
+  to { transform: translate(calc(50vw - 300px), 420px); }
+}
+.theme-dorm .lead::before { background: rgba(24, 12, 17, .6); border: 1px dashed rgba(255, 123, 161, .45); }
+.theme-dorm .row::before { border: 28px solid transparent; border-image: url(../images/deco_dorm_frame.svg) 28; }
+.theme-dorm .row::after {
+  z-index: 1; top: calc(var(--top) - var(--out) - 10px); left: calc(var(--left) + 24px); width: 64px; height: 20px;
+  background: url(../images/deco_dorm_rec.svg) 0 0 / 100% no-repeat; animation: rec 2.4s ease-in-out infinite;
+}
+@keyframes rec { 50% { opacity: .45; } }
+.theme-dorm .features::after { background-image: url(../images/deco_dorm_keys.svg); }
+
+/* ---------- 辦公室的窺視：深夜加班 ---------- */
+.theme-office .game-page::before {
+  background:
+    linear-gradient(rgba(143, 173, 222, .1) 1px, transparent 1px) 0 0 / 100% 120px,
+    linear-gradient(90deg, rgba(143, 173, 222, .1) 1px, transparent 1px) calc(50% + 60px) 0 / 120px 100%,
+    linear-gradient(rgba(143, 173, 222, .05) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(143, 173, 222, .05) 1px, transparent 1px) calc(50% + 12px) 0 / 24px 100%,
+    linear-gradient(#2b313f, #262c3a 60%, #212736);
+}
+.theme-office .game-page::after { background-image: url(../images/deco_office_desk.svg); }
+.theme-office .rows h2 { color: #93b4ea; }
+/* 百葉窗光影 */
+.theme-office .game-page h1::before {
+  top: -80px; left: 46%; width: 760px; height: 1100px;
+  background: repeating-linear-gradient(rgba(255, 232, 190, .12) 0 26px, transparent 34px 52px);
+  -webkit-mask: radial-gradient(closest-side, #000 35%, transparent); mask: radial-gradient(closest-side, #000 35%, transparent);
+  transform: skewY(-16deg); animation: blinds 14s ease-in-out infinite alternate;
+}
+@keyframes blinds { to { transform: translate(-70px, 24px) skewY(-13deg); opacity: .65; } }
+.theme-office .lead { --line: 15px; }
+.theme-office .lead::before {
+  background: linear-gradient(90deg, transparent var(--line), rgba(220, 110, 120, .6) var(--line) calc(var(--line) + 2px), transparent 0), rgba(17, 23, 35, .6);
+  border-radius: 2px; box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+}
+/* 牛皮紙檔案夾，截圖夾在裡面 */
+.theme-office .row { --tab: 18px; }
+.theme-office .row::before {
+  margin-top: calc(0px - var(--tab)); padding-bottom: var(--tab); box-sizing: content-box;
+  background: linear-gradient(#a08a5f, #857250 70%, #75643f);
+  clip-path: polygon(0 var(--tab), 10px 0, 140px 0, 152px var(--tab), 100% var(--tab), 100% 100%, 0 100%);
+}
+.theme-office .row:nth-child(even)::before { background: linear-gradient(#5f7596, #4d6080 70%, #425371); }
+.theme-office .row::after {
+  z-index: 1; top: calc(var(--top) - 34px); left: calc(var(--left) + var(--w) - 60px); width: 28px; height: 64px;
+  background: url(../images/deco_office_clip.svg) 0 0 / 100% no-repeat; transform: rotate(6deg);
+}
+.theme-office .features::after { background-image: url(../images/deco_office_notes.svg); }
+
+/* 捲進畫面時外框就位，只動裝飾、不動內容 */
+@supports (animation-timeline: view()) {
+  .row::before { animation: settle linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  @keyframes settle { from { transform: scale(1.05); } }
+}
+
+/* 英文清單較長，窄一點就會碰到插圖 */
+@media (max-width: 1400px) {
+  :lang(en) .features::after { display: none; }
+}
+@media (max-width: 1100px) {
+  .features::after { display: none; }
+}
+/* 與 style.css 的手機斷點相同：截圖在上、滿寬 16:9 */
+@media (max-width: 900px) {
+  .lead::before { inset: -14px -12px; }
+  .theme-office .lead { --line: 4px; }
+  .row, .row:nth-child(even) { --out: 8px; --w: 100cqw; --top: 0px; --left: 0px; }
+}

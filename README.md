@@ -43,6 +43,8 @@ php -S 127.0.0.1:8123
 - `js/site.js`：選單、輪播、柴犬逐格動畫、主視覺視差。
 - `js/projectm.js`：ProjectM 剪影的 WebGL 網格動態，擺動位置在 `BONES`。
 
+兩款「窺視」遊戲頁主視覺以下的材質與裝飾在 `css/peeping.css` 與 `images/deco_*.svg`，只有那 4 頁載入。
+
 動畫離開畫面或分頁隱藏時暫停；系統設定「減少動態效果」時全部停用。
 
 ## 部署

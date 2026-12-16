@@ -3,7 +3,8 @@
 把 Mailchimp 的 audience id / API key 從前端搬到伺服器端，並在中間加上
 Turnstile、honeypot、停留時間與速率限制，讓機器人無法直接打 Mailchimp。
 
-程式與 18Light 官網的 `18light-subscribe` 相同，是同帳號下另一支獨立的 Worker：
+程式沿用 18Light 官網的 `18light-subscribe`，是同帳號下另一支獨立的 Worker。
+差別是已在名單裡的信箱（`Member Exists`）會補上 `MAILCHIMP_TAGS` 的標籤，不改變訂閱狀態。
 
 | 項目 | 值 |
 | --- | --- |
@@ -66,7 +67,7 @@ curl -X POST https://hornydoge-subscribe.a271954.workers.dev \
 | code | 意義 |
 | --- | --- |
 | `subscribed` | 成功（`SUBSCRIBE_STATUS = subscribed`，直接加入名單） |
-| `already_subscribed` | 這個信箱已在名單中（不會補上 `HornyDoge` 標籤） |
+| `already_subscribed` | 這個信箱已在名單中，已補上 `HornyDoge` 標籤（補失敗只記 log，仍回這個碼） |
 | `invalid_email` | Email 格式錯誤 |
 | `too_fast` | 停留時間過短 |
 | `captcha_required` / `captcha_failed` | Turnstile 未通過 |

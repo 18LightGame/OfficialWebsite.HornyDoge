@@ -1,7 +1,7 @@
 # 訂閱表單與 Worker
 
 全站 8 頁的訂閱表單（`js/subscribe.js`）送到本 repo `worker/` 的 Cloudflare Worker `hornydoge-subscribe`，
-由 Worker 驗證 Turnstile 後寫進 Mailchimp。程式沿用 18Light 官網的 `18light-subscribe`，但是兩支獨立的 Worker，
+由 Worker 驗證 Turnstile 後寫進 Mailchimp。程式沿用 18Light 官網的 `18light-subscribe`（另加了已訂閱者補標籤），但是兩支獨立的 Worker，
 各自有自己的允許來源、Turnstile widget 與標籤，改其中一支不影響另一支。
 
 ## 設定一覽
@@ -26,8 +26,12 @@
 ## 注意事項
 
 - **共用名單**：與 18Light 共用同一個 audience，靠 `HornyDoge` 標籤分辨來源。
-  已在名單裡的信箱會得到 `Member Exists`，Worker 直接回「已訂閱」，**不會補上新標籤**，
-  所以既有的 18Light 訂閱者在這裡訂閱不會被標記為 HornyDoge。
+  已在名單裡的信箱會得到 `Member Exists`，Worker 會另外呼叫
+  `POST /lists/{list_id}/members/{subscriber_hash}/tags` 把 `HornyDoge` 標籤設為 active，再回「已訂閱」，
+  所以既有的 18Light 訂閱者在這裡訂閱也會被標記。這支 API 只改標籤，**不會改變訂閱狀態**，
+  已退訂的人不會被重新訂閱。補標籤失敗時使用者一樣看到「已訂閱」，錯誤只記在 Worker log
+  （`npx wrangler tail hornydoge-subscribe` 可看到 `add tags failed`）。
+  這是 HornyDoge 才有的行為，18Light 的 Worker 沒有改。
 - **歡迎信**：Worker 本身不寄信。Mailchimp 後台若有針對整個 audience 的歡迎信自動化，
   HornyDoge 的新訂閱者也會收到；要分開寄，自動化的觸發條件要改用標籤篩選。
 - **自訂路徑**：`hornydoge.cc` 的 zone 在同一個 Cloudflare 帳號，但網站放在 GitHub Pages，

@@ -1,13 +1,15 @@
 name: Deploy main & dev to GitHub Pages
 
-# 與 18Light 官網相同：main → 網站根目錄（正式），dev → /dev/ 子目錄（測試）
+# 比照 18LightGame/OfficialWebsite.18Light：main → 網站根目錄（正式），dev → /dev/ 子目錄（測試）
 on:
   push:
     branches:
       - main
       - dev
 
-concurrency: pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -16,12 +18,25 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Prepare output folder
         run: |
-          mkdir out
-          cp -r *.html CNAME robots.txt sitemap.xml css js images out/
+          mkdir -p out
+          rsync -av \
+            --exclude=out \
+            --exclude=worker \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude=.gitignore \
+            --exclude=素材 \
+            --exclude=docs \
+            --exclude=README.md \
+            ./ ./out/
+          touch ./out/.nojekyll
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4

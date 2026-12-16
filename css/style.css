@@ -11,12 +11,17 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--page);
   color: var(--text);
   font: 400 18px/1.5 Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   overflow-x: hidden;
 }
+main { flex: 1; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -154,8 +159,8 @@ body.theme-projectm { --page: #00523b; }
 .i-steam { --icon: url(../images/icon_steam.png); }
 .i-x { --icon: url(../images/icon_x.png); }
 
-/* 訂閱 */
-.subscribe { width: min(652px, 100% - 32px); margin: 0 auto; }
+/* 訂閱（暫時隱藏，待訂閱 Worker 設定完成後恢復：移除 display: none 即可） */
+.subscribe { display: none; width: min(652px, 100% - 32px); margin: 0 auto; }
 .about .subscribe { margin-top: 112px; }
 .subscribe-head { display: flex; align-items: flex-end; gap: 22px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .4); margin-bottom: 6px; }
 .subscribe-head .social { padding-bottom: 6px; }

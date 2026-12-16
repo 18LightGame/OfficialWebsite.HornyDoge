@@ -1,0 +1,34 @@
+name: Deploy main & dev to GitHub Pages
+
+# 與 18Light 官網相同：main → 網站根目錄（正式），dev → /dev/ 子目錄（測試）
+on:
+  push:
+    branches:
+      - main
+      - dev
+
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare output folder
+        run: |
+          mkdir out
+          cp -r *.html CNAME css js images out/
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./out
+          destination_dir: ${{ github.ref_name == 'dev' && 'dev' || '' }}
+          # 保留 gh-pages 上另一個分支的內容；刪檔時要另外到 gh-pages 清掉
+          keep_files: true

@@ -1,0 +1,11 @@
+素材/
+*.psd
+*.psb
+*.clip
+*.ai
+*.spine
+*.moc3
+.env
+.dev.vars
+.wrangler/
+node_modules/

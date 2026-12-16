@@ -1,21 +1,18 @@
 /**
- * 訂閱表單。與 18Light 官網共用同一支 Cloudflare Worker，送出的欄位與回傳碼相同。
- * Worker 端要先放行 hornydoge.cc 才會成功，見 docs/subscribe-worker.md。
+ * 訂閱表單。送到本 repo worker/ 的 Cloudflare Worker（hornydoge-subscribe），
+ * 再由 Worker 寫進 Mailchimp，見 docs/subscribe-worker.md。
  */
 (function () {
   "use strict";
 
   // Turnstile 的 Site Key 是公開金鑰，可以放在前端
-  var TURNSTILE_SITE_KEY = "0x4AAAAAAExHi5OmZoy5EVzw";
-  var ENDPOINT = "https://18light-subscribe.a271954.workers.dev";
+  var TURNSTILE_SITE_KEY = "0x4AAAAAAGy2ZWYH-INf2Mn0";
+  var ENDPOINT = "https://hornydoge-subscribe.a271954.workers.dev";
   // 只有正式網域會真的送出；本機與預覽網址只顯示提示，避免測試資料進到正式名單
   var LIVE_HOSTS = ["hornydoge.cc", "www.hornydoge.cc"];
 
   var form = document.getElementById("subscribe-form");
   if (!form) return;
-  // 暫時隱藏，待訂閱 Worker 設定完成後恢復；隱藏時跳過初始化與 Turnstile 載入
-  var section = form.closest(".subscribe");
-  if (section && (section.hidden || getComputedStyle(section).display === "none")) return;
 
   var live = LIVE_HOSTS.indexOf(location.hostname) !== -1;
   var statusEl = form.querySelector(".status");

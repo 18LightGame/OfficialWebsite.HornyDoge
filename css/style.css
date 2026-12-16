@@ -159,8 +159,8 @@ body.theme-projectm { --page: #00523b; }
 .i-steam { --icon: url(../images/icon_steam.png); }
 .i-x { --icon: url(../images/icon_x.png); }
 
-/* 訂閱（暫時隱藏，待訂閱 Worker 設定完成後恢復：移除 display: none 即可） */
-.subscribe { display: none; width: min(652px, 100% - 32px); margin: 0 auto; }
+/* 訂閱 */
+.subscribe { width: min(652px, 100% - 32px); margin: 0 auto; }
 .about .subscribe { margin-top: 112px; }
 .subscribe-head { display: flex; align-items: flex-end; gap: 22px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .4); margin-bottom: 6px; }
 .subscribe-head .social { padding-bottom: 6px; }

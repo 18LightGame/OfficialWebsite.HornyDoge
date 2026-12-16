@@ -1,40 +1,34 @@
-# 訂閱 Worker 需要的調整
+# 訂閱表單與 Worker
 
-`js/subscribe.js` 使用和 18Light 官網相同的 Worker（`18light-subscribe`）與 Turnstile widget。
-以下依 18Light repo 的 `worker/` 原始碼整理，**尚未套用**，線上版本是否與原始碼一致也需要先確認。
+全站 8 頁的訂閱表單（`js/subscribe.js`）送到本 repo `worker/` 的 Cloudflare Worker `hornydoge-subscribe`，
+由 Worker 驗證 Turnstile 後寫進 Mailchimp。程式沿用 18Light 官網的 `18light-subscribe`，但是兩支獨立的 Worker，
+各自有自己的允許來源、Turnstile widget 與標籤，改其中一支不影響另一支。
 
-## 不調整會怎樣
+## 設定一覽
 
-1. **訂閱會失敗**：`ALLOWED_ORIGINS` 沒有 `hornydoge.cc`，瀏覽器會在預檢階段就擋下請求。
-2. **驗證可能無法通過**：Turnstile widget 的允許網域也要加入 `hornydoge.cc`。
-3. **名單會混在一起**：audience 與標籤（`WebSite`）是固定值，兩站的訂閱者會進同一份名單且分不出來源。
+| 項目 | 值 | 設在哪裡 |
+| --- | --- | --- |
+| Worker 網址 | `https://hornydoge-subscribe.a271954.workers.dev` | `js/subscribe.js` 的 `ENDPOINT` |
+| Turnstile Site Key（公開） | `0x4AAAAAAGy2ZWYH-INf2Mn0`（widget `hornydoge-website-subscribe`） | `js/subscribe.js` 的 `TURNSTILE_SITE_KEY` |
+| 允許來源 | `https://hornydoge.cc`、`https://www.hornydoge.cc` | `worker/wrangler.toml` 的 `ALLOWED_ORIGINS` |
+| Mailchimp audience | `2633d14e4a`（與 18Light 共用） | `worker/wrangler.toml` 的 `MAILCHIMP_LIST_ID` |
+| 標籤 | `HornyDoge` | `worker/wrangler.toml` 的 `MAILCHIMP_TAGS` |
+| 訂閱狀態 | `subscribed`（直接加入名單，不寄確認信） | `worker/wrangler.toml` 的 `SUBSCRIBE_STATUS` |
+| 機密 | `MAILCHIMP_API_KEY`、`TURNSTILE_SECRET_KEY` | 只存在 Cloudflare 的 Worker secret，不進 repo |
 
-Worker 本身不寄信（`SUBSCRIBE_STATUS = "subscribed"`），程式裡沒有 18Light 的信件內容。
-Mailchimp 後台若有歡迎信自動化，新訂閱者會收到 18Light 的信，需要到後台確認。
+部署與 secret 設定步驟見 [worker/README.md](../worker/README.md)。`worker/` 不會被複製到 GitHub Pages（見 `.github/workflows/deploy.yml`）。
 
-## 建議做法：同一支 Worker，依來源決定標籤
+## 前端行為
 
-Turnstile 後台：widget 的網域加入 `hornydoge.cc`。
+- 只有 `hornydoge.cc`、`www.hornydoge.cc`（含 `/dev/`）會載入 Turnstile 並真的送出；本機與其他網址只顯示「預覽環境」。
+- 送出欄位：`email`、`lname`（暱稱）、`company`（honeypot）、`elapsed`（停留毫秒數）、`token`（Turnstile）。
 
-`wrangler.toml`：
+## 注意事項
 
-```toml
-ALLOWED_ORIGINS = "https://18light.cc,https://www.18light.cc,https://18light.aoshen.com.tw,https://hornydoge.cc,https://www.hornydoge.cc"
-# 依來源覆寫；沒列到的來源沿用 MAILCHIMP_LIST_ID 與 MAILCHIMP_TAGS
-SITE_OVERRIDES = '{"https://hornydoge.cc":{"tags":"HornyDoge"},"https://www.hornydoge.cc":{"tags":"HornyDoge"}}'
-```
-
-`src/index.js` 的 `subscribeToMailchimp`（`corsOrigin` 已通過允許清單，不採用前端自報的值）：
-
-```js
-const site = JSON.parse(env.SITE_OVERRIDES || "{}")[corsOrigin] || {};
-const listId = site.listId || env.MAILCHIMP_LIST_ID;
-const tags = (site.tags || env.MAILCHIMP_TAGS || "")
-  .split(",").map((s) => s.trim()).filter(Boolean);
-```
-
-若要完全分開名單，在 `SITE_OVERRIDES` 再加 `"listId"` 指向另一個 audience。
-成人遊戲與一般遊戲的訂閱者性質不同，建議分開。
-
-注意：已在名單裡的信箱會得到 `Member Exists`，Worker 直接回「已訂閱」，**不會補上新標籤**。
-共用 audience 時，既有的 18Light 訂閱者在這裡訂閱不會被標記；分開 audience 就沒有這個問題。
+- **共用名單**：與 18Light 共用同一個 audience，靠 `HornyDoge` 標籤分辨來源。
+  已在名單裡的信箱會得到 `Member Exists`，Worker 直接回「已訂閱」，**不會補上新標籤**，
+  所以既有的 18Light 訂閱者在這裡訂閱不會被標記為 HornyDoge。
+- **歡迎信**：Worker 本身不寄信。Mailchimp 後台若有針對整個 audience 的歡迎信自動化，
+  HornyDoge 的新訂閱者也會收到；要分開寄，自動化的觸發條件要改用標籤篩選。
+- **自訂路徑**：`hornydoge.cc` 的 zone 在同一個 Cloudflare 帳號，但網站放在 GitHub Pages，
+  要用 `hornydoge.cc/api/subscribe` 這類路徑，DNS 必須改成經過 Cloudflare 代理，目前不採用。

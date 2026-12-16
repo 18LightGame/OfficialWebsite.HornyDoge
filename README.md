@@ -56,4 +56,4 @@ GitHub Pages 的來源要設為 `gh-pages` 分支的 `/`。
 
 ## 訂閱
 
-與 18Light 官網共用同一支 Cloudflare Worker，上線前 Worker 需要調整，見 [docs/subscribe-worker.md](docs/subscribe-worker.md)。
+表單送到本 repo `worker/` 的 Cloudflare Worker（`hornydoge-subscribe`），再寫進 Mailchimp，見 [docs/subscribe-worker.md](docs/subscribe-worker.md)。

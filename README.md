@@ -79,6 +79,7 @@ npm run deploy             # = node scripts/build.mjs + npx wrangler pages deplo
 | --- | --- | --- |
 | `dorm_cctv_tc`、`dorm_cctv_en`（含縮圖） | 管理員的窺視 `ss_142b8…`（中）、`ss_8de8f…`（英） | 管理員頁輪播第 2 張、「紳士俱樂部」配圖 |
 | `dorm_event`（含縮圖） | 管理員的窺視 `ss_e7291…` | 管理員頁輪播第 4 張（中英共用） |
+| `dorm_cast` | 管理員的窺視 `螢幕擷取畫面 2026-12-10 162332.png` | 管理員頁「遊戲簡介」配圖（中英共用） |
 
 新增時先確認 `git status` 不會出現這些圖檔。
 

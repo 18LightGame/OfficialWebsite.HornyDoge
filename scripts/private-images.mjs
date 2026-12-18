@@ -14,6 +14,7 @@ const IMAGES = [
   ["dorm_cctv_tc", "ss_142b8", true], // 宿舍監視器視角（中文介面）
   ["dorm_cctv_en", "ss_8de8f", true], // 同一畫面的英文介面
   ["dorm_event", "ss_e7291", true], // 互動事件畫面（無文字，中英文共用）
+  ["dorm_cast", "螢幕擷取畫面 2026-12-10 162332", false], // 主要與支線角色合照（未打碼原圖，中英文共用）
 ];
 
 if (!existsSync(SRC)) {

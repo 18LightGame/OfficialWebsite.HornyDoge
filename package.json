@@ -4,10 +4,14 @@
   "description": "色色柴犬遊戲工作室官網：靜態網站，用 wrangler 從本機上傳到 Cloudflare Pages（專案 hornydoge）",
   "scripts": {
     "private-images": "node scripts/private-images.mjs",
+    "private-videos": "node scripts/private-videos.mjs",
+    "private-media": "npm run private-images && npm run private-videos",
     "build": "node scripts/build.mjs",
     "deploy": "node scripts/build.mjs && npx wrangler pages deploy dist --project-name hornydoge --branch main --commit-dirty=true"
   },
   "devDependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
     "sharp": "^0.34.0"
   }
 }

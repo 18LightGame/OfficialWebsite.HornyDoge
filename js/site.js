@@ -49,12 +49,20 @@
     var controls = Array.prototype.slice.call(root.querySelectorAll("[data-go]"));
     var playBtn = root.querySelector(".autoplay");
     var strip = root.querySelector(".thumbs");
+    var videos = Array.prototype.slice.call(root.querySelectorAll(".slide video"));
     if (slides.length < 2) return;
     var index = 0;
     var visible = false;
     var hover = false;
     var wanted = !reduceQuery.matches;
     var timer = null;
+
+    function pauseVideos(exceptSlide) {
+      videos.forEach(function (v) {
+        if (exceptSlide && exceptSlide.contains(v)) return;
+        if (!v.paused) v.pause();
+      });
+    }
 
     // 目前與下一張才載入圖片
     function prepare() {
@@ -70,6 +78,8 @@
       controls.forEach(function (c, n) {
         c.setAttribute("aria-current", String(n === index));
       });
+      root.classList.toggle("is-video", slides[index].classList.contains("slide-video"));
+      pauseVideos(slides[index]);
       if (strip) {
         var c = controls[index];
         strip.scrollTo({
@@ -106,6 +116,30 @@
         schedule();
       });
     }
+
+    // 預告片：點選播放才掛載來源，初次載入零影片流量；開始播放時停止輪播自動切換
+    root.querySelectorAll(".video-player").forEach(function (player) {
+      var video = player.querySelector("video");
+      var btn = player.querySelector(".video-play");
+      var src = player.dataset.video;
+      if (!video || !src) return;
+      video.controls = false;
+      function mountAndPlay() {
+        if (!video.getAttribute("src")) video.src = src;
+        video.controls = true;
+        player.classList.add("is-loaded");
+        wanted = false;
+        schedule();
+        var p = video.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      }
+      if (btn) btn.addEventListener("click", mountAndPlay);
+      video.addEventListener("play", function () {
+        wanted = false;
+        schedule();
+      });
+    });
+
     root.addEventListener("pointerenter", function (e) {
       if (e.pointerType !== "mouse") return;
       hover = true;
@@ -116,13 +150,16 @@
       schedule();
     });
 
-    // 手機左右滑
+    // 手機左右滑（操作影片控制列時不觸發換頁）
     var startX = 0;
+    var touchIgnored = false;
     var area = root.querySelector(".slides");
     area.addEventListener("touchstart", function (e) {
+      touchIgnored = Boolean(e.target.closest("video"));
       startX = e.touches[0].clientX;
     }, { passive: true });
     area.addEventListener("touchend", function (e) {
+      if (touchIgnored) return;
       var dx = e.changedTouches[0].clientX - startX;
       if (Math.abs(dx) > 40) pick(index + (dx < 0 ? 1 : -1));
     });

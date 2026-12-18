@@ -207,8 +207,35 @@ body.theme-projectm { --page: #00523b; }
 /* 遊戲頁主視覺 */
 .hero { position: relative; }
 .hero .slides { aspect-ratio: auto; height: min(41.5vw, 800px); }
-.hero .slides::after { content: ""; position: absolute; z-index: 4; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, var(--page)); opacity: .75; pointer-events: none; }
+.hero .slides::after { content: ""; position: absolute; z-index: 4; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, var(--page)); opacity: .75; pointer-events: none; transition: opacity .25s; }
+.hero.is-video .slides::after, .hero.is-video .autoplay { opacity: 0; pointer-events: none; }
 .hero .slide > img { object-fit: contain; }
+.slide-video { display: flex; align-items: center; justify-content: center; padding: 12px 24px 76px; background: #0c0d12; }
+.video-player { position: relative; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #000; box-shadow: 0 8px 32px rgba(0, 0, 0, .55); }
+.video-player video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.video-play {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: radial-gradient(circle, rgba(0, 0, 0, .24), rgba(0, 0, 0, .56));
+  transition: background-color .2s;
+}
+.video-play:hover { background: radial-gradient(circle, rgba(0, 0, 0, .14), rgba(0, 0, 0, .44)); }
+.video-play-icon {
+  display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%;
+  background: rgba(20, 20, 26, .82); border: 3px solid var(--orange);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .55); transition: transform .2s, background-color .2s;
+}
+.video-play-icon::before {
+  content: ""; width: 30px; height: 34px; margin-left: 6px;
+  background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.video-play:hover .video-play-icon { transform: scale(1.08); background: var(--orange); }
+.video-play:hover .video-play-icon::before { background: var(--bar); }
+.video-play-label {
+  padding: 4px 14px; border-radius: 999px; background: rgba(20, 20, 26, .8);
+  color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .04em;
+}
+.video-player.is-loaded .video-play { display: none; }
 .hero .stage-logo { width: 15%; right: 8%; bottom: 14%; }
 .theme-dorm .hero .stage { background: #050823; }
 .theme-dorm .hero .stage-art { left: 18%; -webkit-mask: linear-gradient(90deg, transparent, #000 14%); mask: linear-gradient(90deg, transparent, #000 14%); }
@@ -224,6 +251,21 @@ body.theme-projectm { --page: #00523b; }
 .thumbs button { flex: 0 0 170px; border: 4px solid #6c6c6c; transition: border-color .2s; }
 .thumbs button img { width: 100%; height: 69px; object-fit: cover; }
 .thumbs button[aria-current="true"] { border-color: var(--accent); }
+.thumbs button.thumb-video { position: relative; }
+.thumbs button.thumb-video::after {
+  content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .25); pointer-events: none; transition: background-color .2s;
+}
+.thumbs button.thumb-video:hover::after, .thumbs button.thumb-video[aria-current="true"]::after { background: rgba(0, 0, 0, .12); }
+.thumb-badge {
+  position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(20, 20, 26, .82); border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+.thumb-badge::before {
+  content: ""; width: 12px; height: 14px; margin-left: 3px;
+  background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
 
 /* 遊戲頁內文 */
 .game-page { padding: 96px 0 144px; }
@@ -339,6 +381,13 @@ html.is-locked .site-footer { display: none; }
   .social { gap: 22px; }
   .subscribe form { padding: 22px 20px 86px 26px; }
   .hero .slides { height: 62vw; }
+  .slide-video { padding: 0; }
+  .video-player { width: 100%; height: auto; max-height: 100%; box-shadow: none; }
+  .video-play-icon { width: 64px; height: 64px; }
+  .video-play-icon::before { width: 22px; height: 26px; margin-left: 5px; }
+  .video-play-label { font-size: 13px; }
+  .thumb-badge { width: 28px; height: 28px; }
+  .thumb-badge::before { width: 9px; height: 11px; margin-left: 2px; }
   .hero .stage-logo, .theme-dorm .hero .stage-logo { width: 27%; bottom: 10%; }
   .theme-dorm .hero .stage-logo { left: 4%; }
   .theme-dorm .hero .stage-art { left: 8%; }

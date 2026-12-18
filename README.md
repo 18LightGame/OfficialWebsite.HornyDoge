@@ -1,6 +1,6 @@
 # 色色柴犬遊戲工作室 官方網站
 
-純靜態 HTML / CSS / JavaScript，沒有建置步驟，部署在 GitHub Pages（hornydoge.cc）。
+純靜態 HTML / CSS / JavaScript，部署在 Cloudflare Pages（專案 `hornydoge`，https://hornydoge.pages.dev/ ，正式網域 hornydoge.cc），從本機用 wrangler 上傳，不經過 GitHub。
 
 ## 本機預覽
 
@@ -10,7 +10,9 @@ npx serve .
 php -S 127.0.0.1:8123
 ```
 
-本機送出訂閱表單只會顯示「預覽環境」，不會打到正式的訂閱服務。
+本機與 `*.pages.dev` 送出訂閱表單只會顯示「預覽環境」，不會打到正式的訂閱服務。
+
+第一次 clone 後先 `npm install`，再 `npm run private-images` 產生 `images/private/`（見下方「不進 git 的配圖」）。
 
 ## 頁面
 
@@ -27,7 +29,8 @@ php -S 127.0.0.1:8123
 ## SEO
 
 標題、描述、分享預覽（Open Graph）、`hreflang` 與結構化資料（JSON-LD）寫在每頁的 `<head>`，改描述時 `description`、`og:description` 與 JSON-LD 三處要一致。
-新增頁面時，同步更新 `sitemap.xml`；新增根目錄檔案時，也要加進 `.github/workflows/deploy.yml` 的複製清單。
+Cloudflare Pages 會把 `xxx.html` 308 轉址到 `xxx`，所以 canonical、`og:url`、`hreflang`、JSON-LD 與 `sitemap.xml` 的網址都寫無副檔名（例如 `https://hornydoge.cc/DormManager`）。
+新增頁面時，同步更新 `sitemap.xml`；新增根目錄檔案（非 `.html`）時，也要加進 `scripts/build.mjs` 的 `FILES`。
 
 ## 進站流程
 
@@ -47,13 +50,38 @@ php -S 127.0.0.1:8123
 
 動畫離開畫面或分頁隱藏時暫停；系統設定「減少動態效果」時全部停用。
 
-## 部署
+## 部署（Cloudflare Pages，本機上傳）
 
-推送到 `main` 會**自動上線**到網站根目錄，推送到 `dev` 會更新 `/dev/`，兩者都發布到 `gh-pages` 分支。
-GitHub Pages 的來源要設為 `gh-pages` 分支的 `/`。
+網站由 Cloudflare Pages 專案 `hornydoge` 提供（Direct Upload，沒有接 Git），**推送到 GitHub 不會更新網站**，每次上線都在本機執行：
 
-這個 repo 是公開的，不要提交原始素材（PSD、PSB 等）或金鑰。
+```bash
+npm install                # 第一次
+npm run private-images     # images/private/ 不存在或素材有更新時
+npm run deploy             # = node scripts/build.mjs + npx wrangler pages deploy dist --project-name hornydoge --branch main
+```
+
+- `scripts/build.mjs` 用白名單把根目錄的 `*.html`、`css/`、`js/`、`images/`（含 `images/private/`）、`robots.txt`、`sitemap.xml` 複製到 `dist/`，
+  並檢查頁面引用的圖片、CSS、JS 都存在；`素材/`、`worker/`、`docs/`、`scripts/`、`.github/` 等不會上傳。`dist/` 不進 git。
+- wrangler 要先登入 Cloudflare 帳號 `c7a69edbf9c7edf7a09d5c807e0c535e`（`npx wrangler login`）。
+- `--branch main` 是正式環境；改成其他分支名稱會變成預覽部署（`<分支>.hornydoge.pages.dev`），不影響正式網站。
+- 沒有 `404.html` 時 Cloudflare Pages 會把所有不存在的路徑回首頁（200），所以根目錄要保留 `404.html`。
+- 舊的 GitHub Pages 部署（`.github/workflows/deploy.yml`、`CNAME`）只保留到 hornydoge.cc 的 DNS 切到 Cloudflare Pages 為止，之後會停用移除。
+- 回滾：Cloudflare Dashboard → Workers & Pages → hornydoge → Deployments，選舊版本 Rollback。
+
+這個 repo 是公開的，不要提交原始素材（PSD、PSB 等）、`images/private/` 或金鑰。
+
+### 不進 git 的配圖
+
+尺度較高的配圖放在 `images/private/`（`.gitignore` 已排除），只隨本機部署上傳到 Cloudflare Pages，**不能 commit 或推到 GitHub**。
+檔案由 `npm run private-images`（`scripts/private-images.mjs`）從本機 `素材/` 產生，規格比照其他配圖（寬 1280 WebP q80、縮圖 340x154 q72）。
+
+| 檔案 | 素材 | 位置 |
+| --- | --- | --- |
+| `dorm_cctv_tc`、`dorm_cctv_en`（含縮圖） | 管理員的窺視 `ss_142b8…`（中）、`ss_8de8f…`（英） | 管理員頁輪播第 2 張、「紳士俱樂部」配圖 |
+| `dorm_event`（含縮圖） | 管理員的窺視 `ss_e7291…` | 管理員頁輪播第 4 張（中英共用） |
+
+新增時先確認 `git status` 不會出現這些圖檔。
 
 ## 訂閱
 
-表單送到本 repo `worker/` 的 Cloudflare Worker（`hornydoge-subscribe`），再寫進 Mailchimp，見 [docs/subscribe-worker.md](docs/subscribe-worker.md)。
+表單送到本 repo `worker/` 的 Cloudflare Worker（`hornydoge-subscribe`），再寫進 Mailchimp 名單「Horny Doge Game」（`5392d2dd4e`，與 18Light 分開），見 [docs/subscribe-worker.md](docs/subscribe-worker.md)。

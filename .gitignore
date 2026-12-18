@@ -9,3 +9,7 @@
 .dev.vars
 .wrangler/
 node_modules/
+
+# 不進 git 的網站檔案：尺度較高的配圖（scripts/private-images.mjs 從 素材/ 產生）與部署輸出
+images/private/
+dist/

@@ -1,0 +1,13 @@
+{
+  "name": "hornydoge-website",
+  "private": true,
+  "description": "色色柴犬遊戲工作室官網：靜態網站，用 wrangler 從本機上傳到 Cloudflare Pages（專案 hornydoge）",
+  "scripts": {
+    "private-images": "node scripts/private-images.mjs",
+    "build": "node scripts/build.mjs",
+    "deploy": "node scripts/build.mjs && npx wrangler pages deploy dist --project-name hornydoge --branch main --commit-dirty=true"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}

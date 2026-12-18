@@ -9,7 +9,7 @@ Turnstile、honeypot、停留時間與速率限制，讓機器人無法直接打
 | 項目 | 值 |
 | --- | --- |
 | 網址 | `https://hornydoge-subscribe.a271954.workers.dev` |
-| Mailchimp audience | `2633d14e4a`（與 18Light 共用，用標籤 `HornyDoge` 區分） |
+| Mailchimp audience | `5392d2dd4e`「Horny Doge Game」（HornyDoge 專用，新訂閱者加標籤 `HornyDoge`） |
 | Turnstile widget | `hornydoge-website-subscribe`（網域 `hornydoge.cc`，Managed） |
 | 允許來源 | `https://hornydoge.cc`、`https://www.hornydoge.cc` |
 | 速率限制 | 未開（未綁 KV，自動略過） |

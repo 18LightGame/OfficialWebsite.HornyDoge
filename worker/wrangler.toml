@@ -3,8 +3,7 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 
 # 與 18Light 官網的 18light-subscribe 放在同一個帳號，但是兩支獨立的 Worker。
-# hornydoge.cc 的 zone 也在這個帳號，不過網站放在 GitHub Pages（DNS 不經過 Cloudflare 代理），
-# 綁自訂路徑需要改成代理模式，所以先走 workers.dev 子網域。
+# 網站改放 Cloudflare Pages（專案 hornydoge），訂閱仍走 workers.dev 子網域，前端不用改。
 account_id = "c7a69edbf9c7edf7a09d5c807e0c535e"
 workers_dev = true
 # 不需要每個版本的預覽網址，關掉減少對外暴露的入口
@@ -18,14 +17,14 @@ preview_urls = false
 [vars]
 # Mailchimp API key 結尾的那段（例如 xxxxxxxx-us22 → us22）
 MAILCHIMP_SERVER_PREFIX = "us22"
-# Audience ID：與 18Light 共用同一份名單，用標籤區分來源
-MAILCHIMP_LIST_ID = "2633d14e4a"
-# 標籤用「名稱」，多個用逗號分隔。已在 Mailchimp 後台建好。
+# Audience ID：HornyDoge 自己的名單「Horny Doge Game」（不再與 18Light 共用）
+MAILCHIMP_LIST_ID = "5392d2dd4e"
+# 標籤用「名稱」，多個用逗號分隔；名單裡沒有的標籤 Mailchimp 會自動建立。
 MAILCHIMP_TAGS = "HornyDoge"
 # pending = 寄確認信（double opt-in）；subscribed = 直接加入名單。
 # 用 subscribed：這條路徑前面已經有 Turnstile 擋著。
 SUBSCRIBE_STATUS = "subscribed"
-# 允許呼叫這支 API 的來源（/dev/ 也在 hornydoge.cc 底下，不用另外加）
+# 允許呼叫這支 API 的來源。*.pages.dev 預覽網址不加：前端在那裡只顯示「預覽環境」，不會送出。
 ALLOWED_ORIGINS = "https://hornydoge.cc,https://www.hornydoge.cc"
 
 # 速率限制用，目前不開（與 18Light 線上一致），Worker 會自動略過。

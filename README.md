@@ -65,7 +65,7 @@ npm run deploy             # = node scripts/build.mjs + npx wrangler pages deplo
 - wrangler 要先登入 Cloudflare 帳號 `c7a69edbf9c7edf7a09d5c807e0c535e`（`npx wrangler login`）。
 - `--branch main` 是正式環境；改成其他分支名稱會變成預覽部署（`<分支>.hornydoge.pages.dev`），不影響正式網站。
 - 沒有 `404.html` 時 Cloudflare Pages 會把所有不存在的路徑回首頁（200），所以根目錄要保留 `404.html`。
-- 舊的 GitHub Pages 部署（`.github/workflows/deploy.yml`、`CNAME`）只保留到 hornydoge.cc 的 DNS 切到 Cloudflare Pages 為止，之後會停用移除。
+- 2026-12-18 起 hornydoge.cc 與 www.hornydoge.cc 綁在 Pages 專案上（DNS 兩筆 CNAME 指向 `hornydoge.pages.dev`，Proxied）。GitHub Pages 已關閉，部署 workflow 與 `CNAME` 已移除；`gh-pages` 分支是舊站的備份，沒有在用。
 - 回滾：Cloudflare Dashboard → Workers & Pages → hornydoge → Deployments，選舊版本 Rollback。
 
 這個 repo 是公開的，不要提交原始素材（PSD、PSB 等）、`images/private/` 或金鑰。
